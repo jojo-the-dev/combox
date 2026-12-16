@@ -1,37 +1,38 @@
 
 import { BrowserRouter, Routes, Route } from "react-router-dom";
+
+import { AuthProvider } from "./context/AuthContext";
+
 import Navbar from "./components/Navbar";
 import Home from "./pages/Home";
+import Charts from "./pages/Charts";
+import ComicDetails from "./pages/ComicDetails";
+import Portfolios from "./pages/Portfolios";
+import PortfolioDetails from "./pages/PortfolioDetails";
 
-function Charts() {
-  return (
-    <main>
-      <h1>ComBox Charts</h1>
-      <p>Discover the comics making waves.</p>
-    </main>
-  );
-}
+import SignIn from "./pages/SignIn";
+import SignUp from "./pages/SignUp";
 
-function Portfolios() {
-  return (
-    <main>
-      <h1>Creator Portfolios</h1>
-      <p>Discover comic creators, studios and publishers.</p>
-    </main>
-  );
-}
+import MyPortfolio from "./pages/MyPortfolio";
 
 function App() {
   return (
-    <BrowserRouter>
-      <Navbar />
+    <AuthProvider>
+      <BrowserRouter>
+        <Navbar />
 
-      <Routes>
-        <Route path="/" element={<Home />} />
-        <Route path="/charts" element={<Charts />} />
-        <Route path="/portfolios" element={<Portfolios />} />
-      </Routes>
-    </BrowserRouter>
+        <Routes>
+          <Route path="/" element={<Home />} />
+          <Route path="/charts" element={<Charts />} />
+          <Route path="/portfolios" element={<Portfolios />} />
+          <Route path="/portfolios/:slug" element={<PortfolioDetails />} />
+          <Route path="/comics/:slug" element={<ComicDetails />} />
+          <Route path="/signin" element={<SignIn />} />
+          <Route path="/signup" element={<SignUp />} />
+          <Route path="/my-portfolio" element={<MyPortfolio />} />
+        </Routes>
+      </BrowserRouter>
+    </AuthProvider>
   );
 }
 

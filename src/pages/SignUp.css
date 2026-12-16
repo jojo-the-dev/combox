@@ -1,0 +1,64 @@
+
+.signup-page {
+  padding-top: 45px;
+  padding-bottom: 45px;
+}
+
+.signup-card {
+  max-width: 500px;
+}
+
+.signup-card .auth-brand {
+  margin-bottom: 35px;
+}
+
+.signup-card h1 {
+  font-size: 32px;
+}
+
+.signup-card form select {
+  width: 100%;
+  height: 50px;
+  padding: 0 14px;
+  border: 1px solid var(--border);
+  border-radius: 7px;
+  outline: none;
+  background: white;
+  color: var(--text);
+  font-family: inherit;
+  font-size: 13px;
+}
+
+.signup-card form select:focus {
+  border-color: var(--primary);
+  box-shadow: 0 0 0 3px rgba(63, 84, 184, 0.08);
+}
+
+.account-type-descriptions {
+  margin-top: 10px;
+  padding: 12px 14px;
+  border-radius: 7px;
+  background: var(--soft-blue);
+}
+
+.account-type-descriptions p {
+  color: var(--navy);
+  font-size: 11px;
+  line-height: 1.7;
+}
+
+.auth-success {
+  margin-top: 15px;
+  padding: 12px;
+  border-radius: 7px;
+  background: #E8F5ED;
+  color: #237A4B;
+  font-size: 12px;
+  line-height: 1.7;
+}
+
+@media (max-width: 500px) {
+  .signup-card h1 {
+    font-size: 28px;
+  }
+}

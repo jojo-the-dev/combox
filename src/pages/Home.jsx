@@ -1,5 +1,8 @@
 
 import "./Home.css";
+import { useEffect, useState } from "react";
+import { getPublishedComics } from "../services/comics";
+import { Link } from "react-router-dom";
 
 const topComics = [
   {
@@ -81,7 +84,56 @@ const trendingComics = [
 ];
 
 
+const boxwoodCreators = [
+  {
+    id: 1,
+    name: "Creator Name",
+    type: "COMIC CREATOR",
+    initials: "CN",
+    description:
+      "Meet the creative minds bringing original Nigerian stories to life.",
+  },
+  {
+    id: 2,
+    name: "Studio Name",
+    type: "COMIC STUDIO",
+    initials: "SN",
+    description:
+      "Discover the studio developing new worlds and unforgettable characters.",
+  },
+  {
+    id: 3,
+    name: "Publisher Name",
+    type: "PUBLISHER",
+    initials: "PN",
+    description:
+      "Explore the publishers helping Nigerian comics reach more readers.",
+  },
+];
+
+
 function Home() {
+
+  const [comics, setComics] = useState([]);
+  const [loadingComics, setLoadingComics] = useState(true);
+  const [comicError, setComicError] = useState(null);
+
+  useEffect(() => {
+    async function loadComics() {
+      try {
+        const data = await getPublishedComics();
+        setComics(data);
+      } catch (error) {
+        console.error("Failed to load comics:", error);
+        setComicError("Unable to load comics right now.");
+      } finally {
+        setLoadingComics(false);
+      }
+    }
+
+    loadComics();
+  }, []);
+
   return (
     <main className="home-page">
 
@@ -205,23 +257,24 @@ function Home() {
       </section>
 
       
-      {/* TRENDING COMICS */}
+      
+      {/* EXPLORE COMICS SECTION */}
       <section className="trending-section">
         <div className="trending-container">
 
           <div className="trending-heading">
             <div>
               <span className="section-eyebrow">
-                WHAT'S GETTING ATTENTION
+                DISCOVER ORIGINAL STORIES
               </span>
 
               <h2>
-                Trending <span>Comics</span>
+                Explore <span>Comics</span>
               </h2>
 
               <p>
-                Stories readers are discovering and talking about.
-                Find your next favourite comic.
+                Discover Nigerian comics, meet new characters
+                and find your next favourite story.
               </p>
             </div>
 
@@ -230,38 +283,232 @@ function Home() {
             </a>
           </div>
 
+          {loadingComics ? (
+            <p className="comics-message">
+              Loading comics...
+            </p>
+          ) : comicError ? (
+            <p className="comics-message comics-error">
+              {comicError}
+            </p>
+          ) : comics.length === 0 ? (
+            <p className="comics-message">
+              No comics have been added yet. Check back soon.
+            </p>
+          ) : (
+
           <div className="trending-grid">
-            {trendingComics.map((comic) => (
-              <article className="trending-card" key={comic.id}>
+            {comics.map((comic) => (
+              <Link
+                to={`/comics/${comic.slug}`}
+                className="trending-card"
+                key={comic.id}
+              >
 
                 <div className="trending-image">
-                  <img src={comic.cover} alt={comic.title} />
+
+                  {comic.cover_image_url ? (
+                    <img
+                      src={comic.cover_image_url}
+                      alt={`${comic.title} comic cover`}
+                    />
+                  ) : (
+                    <div className="trending-image-placeholder">
+                      <span>COMBOX</span>
+                      <p>{comic.title}</p>
+                    </div>
+                  )}
 
                   <span className="trending-tag">
                     <span className="trending-dot"></span>
-                    {comic.status}
+                    {comic.country_code === "NG"
+                      ? "NIGERIAN COMIC"
+                      : "COMIC"}
                   </span>
+
                 </div>
 
                 <div className="trending-card-info">
 
                   <span className="trending-category">
-                    {comic.category}
+                    {comic.status === "completed"
+                      ? "COMPLETED"
+                      : "PUBLISHED"}
                   </span>
 
                   <h3>{comic.title}</h3>
 
-                  <p>Created by {comic.creator}</p>
+                  <p>
+                    {comic.synopsis || "Discover this comic on ComBox."}
+                  </p>
+
+                </div>
+
+              </Link>
+            ))}
+          </div>
+
+          )}
+
+        </div>
+      </section>
+
+      {/* BOXWOOD SPOTLIGHT */}
+      <section className="boxwood-section">
+        <div className="boxwood-container">
+
+          <div className="boxwood-heading">
+            <div>
+              <span className="section-eyebrow">
+                THE PEOPLE BEHIND THE PANELS
+              </span>
+
+              <h2>
+                Welcome to <span>BoxWood.</span>
+              </h2>
+
+              <p>
+                Meet the creators, studios and publishers shaping
+                the Nigerian comics industry.
+              </p>
+            </div>
+
+            <a href="/portfolios" className="boxwood-view-all">
+              Explore all portfolios <span>→</span>
+            </a>
+          </div>
+
+          <div className="boxwood-grid">
+
+            {boxwoodCreators.map((creator) => (
+              <article className="boxwood-card" key={creator.id}>
+
+                <div className="boxwood-card-top">
+                  <span className="boxwood-label">
+                    BOXWOOD SPOTLIGHT
+                  </span>
+
+                  <div className="boxwood-avatar">
+                    {creator.initials}
+                  </div>
+
+                  <span className="boxwood-type">
+                    {creator.type}
+                  </span>
+                </div>
+
+                <div className="boxwood-card-info">
+
+                  <h3>{creator.name}</h3>
+
+                  <p>{creator.description}</p>
+
+                  <a href="/portfolios" className="boxwood-link">
+                    View portfolio <span>→</span>
+                  </a>
 
                 </div>
 
               </article>
             ))}
+
+          </div>
+
+          <div className="boxwood-bottom">
+            <p>
+              Every great comic universe starts with a creator.
+            </p>
+
+            <a href="/portfolios">
+              Discover the people behind the stories
+            </a>
           </div>
 
         </div>
       </section>
-    
+
+
+      {/* JOIN COMBOX SECTION */}
+      <section className="join-combox-section">
+        <div className="join-combox-container">
+
+          <div className="join-combox-heading">
+            <span className="join-eyebrow">
+              THE FUTURE OF NIGERIAN COMICS
+            </span>
+
+            <h2>
+              The stories are being told.
+              <span> Be part of the movement.</span>
+            </h2>
+
+            <p>
+              Whether you're here to discover great stories or
+              share the ones you're creating, there's a place for
+              you at ComBox.
+            </p>
+          </div>
+
+          <div className="join-combox-grid">
+
+            {/* READERS */}
+            <div className="join-card reader-card">
+              <div className="join-card-icon">
+                <span>01</span>
+              </div>
+
+              <span className="join-card-label">
+                FOR READERS
+              </span>
+
+              <h3>Find your next favourite story.</h3>
+
+              <p>
+                Explore Nigerian comics, discover new creators,
+                follow your favourites and join conversations
+                with other readers.
+              </p>
+
+              <a href="/signup?type=reader" className="join-card-button">
+                Join as a Reader <span>→</span>
+              </a>
+            </div>
+
+            {/* CREATORS */}
+            <div className="join-card creator-card">
+              <div className="join-card-icon">
+                <span>02</span>
+              </div>
+
+              <span className="join-card-label">
+                FOR CREATORS & STUDIOS
+              </span>
+
+              <h3>Put your work on the map.</h3>
+
+              <p>
+                Create your ComBox portfolio, showcase your
+                projects and make it easier for readers and
+                industry professionals to discover your work.
+              </p>
+
+              <a href="/signup?type=creator" className="join-card-button">
+                Create Your Portfolio <span>→</span>
+              </a>
+            </div>
+
+          </div>
+
+          <div className="join-combox-footer">
+            <p>
+              Nigerian comics deserve a bigger audience.
+            </p>
+            <span>COMICS BOX OFFICE</span>
+          </div>
+
+        </div>
+      </section>
+
     </main>
   );
 }

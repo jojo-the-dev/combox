@@ -1,0 +1,406 @@
+
+.comic-details-page {
+  min-height: 75vh;
+  padding: 35px 0 90px;
+  background: var(--background);
+}
+
+.comic-details-container {
+  width: min(1120px, 90%);
+  margin: 0 auto;
+}
+
+.comic-back-link {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  color: var(--primary);
+  font-size: 13px;
+  font-weight: 700;
+  margin-bottom: 35px;
+}
+
+.comic-back-link:hover {
+  color: var(--navy);
+}
+
+/* MAIN COMIC INFORMATION */
+
+.comic-details-hero {
+  display: grid;
+  grid-template-columns: minmax(240px, 340px) minmax(0, 1fr);
+  gap: 60px;
+  align-items: start;
+}
+
+.comic-details-cover {
+  width: 100%;
+  aspect-ratio: 3 / 4;
+  overflow: hidden;
+  background: var(--soft-blue);
+  border-radius: 12px;
+  box-shadow: 0 15px 40px rgba(30, 40, 90, 0.12);
+}
+
+.comic-details-cover img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.comic-details-cover-placeholder {
+  width: 100%;
+  height: 100%;
+  min-height: 350px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  padding: 25px;
+  text-align: center;
+  color: white;
+  background: linear-gradient(145deg, #1E285A, #3F54B8);
+}
+
+.comic-details-cover-placeholder span {
+  color: var(--gold);
+  font-size: 12px;
+  font-weight: 800;
+  letter-spacing: 2px;
+  margin-bottom: 18px;
+}
+
+.comic-details-cover-placeholder h2 {
+  font-size: 26px;
+  line-height: 1.2;
+}
+
+.comic-details-info {
+  padding-top: 15px;
+}
+
+.comic-details-eyebrow {
+  color: var(--primary);
+  font-size: 11px;
+  font-weight: 800;
+  letter-spacing: 1.7px;
+}
+
+.comic-details-info h1 {
+  color: var(--navy);
+  font-size: clamp(34px, 5vw, 52px);
+  line-height: 1.12;
+  margin: 13px 0 17px;
+}
+
+.comic-details-status {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 7px 12px;
+  border-radius: 30px;
+  background: var(--soft-blue);
+  color: var(--primary);
+  font-size: 11px;
+  font-weight: 800;
+  text-transform: uppercase;
+}
+
+.comic-status-dot {
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: #269B62;
+}
+
+.comic-details-synopsis {
+  color: var(--text);
+  font-size: 16px;
+  line-height: 1.9;
+  margin: 25px 0;
+  max-width: 650px;
+}
+
+.comic-details-meta {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 20px;
+  padding: 20px 0;
+  border-top: 1px solid var(--border);
+  border-bottom: 1px solid var(--border);
+}
+
+.comic-details-meta div {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  color: var(--muted);
+  font-size: 13px;
+}
+
+.comic-details-meta svg {
+  color: var(--primary);
+  flex-shrink: 0;
+}
+
+/* GENRES */
+
+.comic-detail-block {
+  margin-top: 25px;
+}
+
+.comic-detail-block h3 {
+  color: var(--navy);
+  font-size: 14px;
+  margin-bottom: 12px;
+}
+
+.comic-genre-list {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 9px;
+}
+
+.comic-genre-tag {
+  padding: 7px 13px;
+  background: var(--soft-blue);
+  color: var(--primary);
+  border-radius: 30px;
+  font-size: 12px;
+  font-weight: 700;
+}
+
+/* SHARED SECTION STYLING */
+
+.comic-detail-section {
+  margin-top: 75px;
+}
+
+.comic-section-heading {
+  margin-bottom: 25px;
+}
+
+.comic-section-heading h2 {
+  color: var(--navy);
+  font-size: 27px;
+  margin-top: 7px;
+}
+
+.comic-section-empty {
+  padding: 25px;
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  background: white;
+  color: var(--muted);
+  font-size: 14px;
+}
+
+/* CREATOR CREDITS */
+
+.comic-credits-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+  gap: 18px;
+}
+
+.comic-credit-card {
+  display: flex;
+  align-items: flex-start;
+  gap: 15px;
+  padding: 20px;
+  background: white;
+  border: 1px solid var(--border);
+  border-radius: 12px;
+}
+
+.comic-credit-avatar,
+.comic-credit-avatar-placeholder {
+  width: 55px;
+  height: 55px;
+  flex-shrink: 0;
+  border-radius: 50%;
+}
+
+.comic-credit-avatar {
+  object-fit: cover;
+}
+
+.comic-credit-avatar-placeholder {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: var(--soft-blue);
+  color: var(--primary);
+  font-size: 22px;
+  font-weight: 800;
+}
+
+.comic-credit-info {
+  min-width: 0;
+}
+
+.comic-credit-info > span {
+  color: var(--primary);
+  font-size: 10px;
+  font-weight: 800;
+  text-transform: uppercase;
+  letter-spacing: 1px;
+}
+
+.comic-credit-info h3 {
+  color: var(--navy);
+  font-size: 16px;
+  margin: 4px 0;
+}
+
+.comic-credit-info p {
+  color: var(--muted);
+  font-size: 12px;
+}
+
+.comic-credit-info small {
+  display: flex;
+  align-items: center;
+  gap: 5px;
+  color: var(--muted);
+  font-size: 11px;
+  margin-top: 9px;
+}
+
+.comic-entity-link {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  margin-top: 12px;
+  color: var(--primary);
+  font-size: 12px;
+  font-weight: 700;
+}
+
+/* READING AND PURCHASE LINKS */
+
+.comic-links-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+  gap: 15px;
+}
+
+.comic-external-link {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 15px;
+  padding: 20px;
+  background: white;
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  transition: 0.2s ease;
+}
+
+.comic-external-link:hover {
+  border-color: var(--primary);
+  transform: translateY(-3px);
+}
+
+.comic-external-link span {
+  color: var(--primary);
+  font-size: 10px;
+  font-weight: 800;
+  letter-spacing: 1px;
+}
+
+.comic-external-link h3 {
+  color: var(--navy);
+  font-size: 15px;
+  margin-top: 5px;
+}
+
+.comic-external-link svg {
+  color: var(--primary);
+  flex-shrink: 0;
+}
+
+/* PLATFORM INFORMATION */
+
+.comic-platform-list {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.comic-platform-item {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  padding: 17px 20px;
+  background: white;
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  color: var(--primary);
+}
+
+.comic-platform-item strong {
+  color: var(--navy);
+  font-size: 14px;
+}
+
+.comic-platform-item p {
+  color: var(--muted);
+  font-size: 12px;
+  margin-top: 3px;
+}
+
+/* LOADING AND ERROR STATES */
+
+.comic-details-message {
+  padding: 100px 20px;
+  text-align: center;
+  color: var(--muted);
+}
+
+.comic-details-message h2 {
+  color: var(--navy);
+  margin-bottom: 10px;
+}
+
+.comic-details-message p {
+  margin-bottom: 20px;
+}
+
+/* MOBILE */
+
+@media (max-width: 700px) {
+  .comic-details-page {
+    padding-top: 25px;
+  }
+
+  .comic-details-hero {
+    grid-template-columns: 1fr;
+    gap: 30px;
+  }
+
+  .comic-details-cover {
+    max-width: 300px;
+    margin: 0 auto;
+  }
+
+  .comic-details-info {
+    padding-top: 0;
+  }
+
+  .comic-details-info h1 {
+    font-size: 36px;
+  }
+
+  .comic-details-synopsis {
+    font-size: 14px;
+  }
+
+  .comic-detail-section {
+    margin-top: 50px;
+  }
+
+  .comic-section-heading h2 {
+    font-size: 23px;
+  }
+}

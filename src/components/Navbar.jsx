@@ -12,7 +12,11 @@ function Navbar() {
       <div className="navbar-container">
 
         <Link to="/" className="brand">
-          <span className="brand-icon">C</span>
+          <img
+            src="public/covers/combox-logo.jpg"
+            alt="ComBox logo"
+            className="brand-logo"
+          />
           <span className="brand-name">ComBox</span>
         </Link>
 
