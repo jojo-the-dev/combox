@@ -141,3 +141,46 @@
     font-size: 29px;
   }
 }
+
+
+.resend-confirmation {
+  margin-top: 24px;
+  padding-top: 20px;
+  border-top: 1px solid var(--border);
+  text-align: center;
+}
+
+.resend-confirmation p {
+  color: var(--muted);
+  font-size: 12px;
+  margin-bottom: 10px;
+}
+
+.resend-confirmation button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  padding: 9px 13px;
+  color: var(--primary);
+  background: var(--soft-blue);
+  border: 1px solid #dce2fa;
+  border-radius: 8px;
+  font-size: 12px;
+  font-weight: 700;
+}
+
+.resend-confirmation button:disabled {
+  opacity: 0.6;
+  cursor: not-allowed;
+}
+
+.auth-success {
+  color: #236b43;
+  background: #edf9f1;
+  padding: 10px;
+  border-radius: 7px;
+  font-size: 12px;
+  margin-bottom: 12px;
+}
+
