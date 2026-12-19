@@ -15,6 +15,12 @@ import SignUp from "./pages/SignUp";
 
 import MyPortfolio from "./pages/MyPortfolio";
 
+import Admin from "./pages/Admin";
+import RequireAdmin from "./components/RequireAdmin";
+
+import ForgotPassword from "./pages/ForgotPassword";
+import ResetPassword from "./pages/ResetPassword";
+
 function App() {
   return (
     <AuthProvider>
@@ -30,6 +36,25 @@ function App() {
           <Route path="/signin" element={<SignIn />} />
           <Route path="/signup" element={<SignUp />} />
           <Route path="/my-portfolio" element={<MyPortfolio />} />
+          
+          <Route
+            path="/admin"
+            element={
+              <RequireAdmin>
+                <Admin />
+              </RequireAdmin>
+            }
+          />
+          
+          <Route
+            path="/forgot-password"
+            element={<ForgotPassword />}
+          />
+
+          <Route
+            path="/reset-password"
+            element={<ResetPassword />}
+          />
         </Routes>
       </BrowserRouter>
     </AuthProvider>

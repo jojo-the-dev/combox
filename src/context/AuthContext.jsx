@@ -13,10 +13,11 @@ const AuthContext = createContext(null);
 export function AuthProvider({ children }) {
   const [user, setUser] = useState(null);
   const [profile, setProfile] = useState(null);
+  const [isAdmin, setIsAdmin] = useState(false);
   const [loading, setLoading] = useState(true);
+  const [adminLoading, setAdminLoading] = useState(true);
 
   useEffect(() => {
-    // Check whether a user already has an active session.
     async function loadSession() {
       const {
         data: { session },
@@ -33,7 +34,6 @@ export function AuthProvider({ children }) {
 
     loadSession();
 
-    // Listen for sign-in, sign-out and session changes.
     const {
       data: { subscription },
     } = supabase.auth.onAuthStateChange(
@@ -45,7 +45,7 @@ export function AuthProvider({ children }) {
     return () => subscription.unsubscribe();
   }, []);
 
-  // Load the user's public profile from Supabase.
+  // Load the normal ComBox profile
   useEffect(() => {
     async function loadProfile() {
       if (!user) {
@@ -60,14 +60,7 @@ export function AuthProvider({ children }) {
         .maybeSingle();
 
       if (error) {
-        console.error("Profile loading error:", {
-          message: error.message,
-          code: error.code,
-          details: error.details,
-          hint: error.hint,
-          userId: user.id,
-        });
-
+        console.error("Profile loading error:", error);
         setProfile(null);
         return;
       }
@@ -78,16 +71,51 @@ export function AuthProvider({ children }) {
     loadProfile();
   }, [user]);
 
+  // Check whether this account is an administrator
+  useEffect(() => {
+    async function checkAdminStatus() {
+      setIsAdmin(false);
+
+      if (!user) {
+        setAdminLoading(false);
+        return;
+      }
+
+      setAdminLoading(true);
+
+      const { data, error } = await supabase
+        .from("admin_users")
+        .select("user_id")
+        .eq("user_id", user.id)
+        .maybeSingle();
+
+      if (error) {
+        console.error("Admin status check failed:", error);
+        setIsAdmin(false);
+      } else {
+        setIsAdmin(Boolean(data));
+      }
+
+      setAdminLoading(false);
+    }
+
+    checkAdminStatus();
+  }, [user]);
+
   async function signOut() {
     const { error } = await supabase.auth.signOut();
 
-    if (error) throw error;
+    if (error) {
+      throw error;
+    }
   }
 
   const value = {
     user,
     profile,
+    isAdmin,
     loading,
+    adminLoading,
     signOut,
   };
 

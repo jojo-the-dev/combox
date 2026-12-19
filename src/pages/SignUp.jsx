@@ -2,7 +2,7 @@
 import { useState } from "react";
 import { Link, useNavigate } from "react-router-dom";
 import { supabase } from "../lib/supabase";
-import { ArrowRight } from "lucide-react";
+import { ArrowRight, Mail } from "lucide-react";
 import "./SignUp.css";
 
 const accountTypes = [
@@ -30,14 +30,20 @@ function SignUp() {
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
   const [accountType, setAccountType] = useState("reader");
+
   const [error, setError] = useState("");
   const [message, setMessage] = useState("");
+  const [confirmationEmail, setConfirmationEmail] = useState("");
+
   const [loading, setLoading] = useState(false);
+  const [resending, setResending] = useState(false);
 
   async function handleSignUp(e) {
     e.preventDefault();
+
     setError("");
     setMessage("");
+    setConfirmationEmail("");
 
     if (password.length < 8) {
       setError("Your password must contain at least 8 characters.");
@@ -47,29 +53,57 @@ function SignUp() {
     setLoading(true);
 
     const { data, error } = await supabase.auth.signUp({
-      email,
+      email: email.trim(),
       password,
       options: {
         data: {
-          display_name: fullName,
+          display_name: fullName.trim(),
           account_type: accountType,
         },
+        emailRedirectTo: window.location.origin,
       },
     });
 
+    setLoading(false);
+
     if (error) {
       setError(error.message);
-      setLoading(false);
       return;
     }
-
-    setLoading(false);
 
     if (data.session) {
       navigate("/");
     } else {
+      setConfirmationEmail(email.trim());
+
       setMessage(
-        "Your account has been created. Check your email to confirm your address before signing in."
+        "Your account has been created. We have requested a confirmation email. Check your inbox and spam folder."
+      );
+    }
+  }
+
+  async function handleResendConfirmation() {
+    if (!confirmationEmail) return;
+
+    setError("");
+    setMessage("");
+    setResending(true);
+
+    const { error } = await supabase.auth.resend({
+      type: "signup",
+      email: confirmationEmail,
+      options: {
+        emailRedirectTo: window.location.origin,
+      },
+    });
+
+    setResending(false);
+
+    if (error) {
+      setError(error.message);
+    } else {
+      setMessage(
+        "Another confirmation email has been requested. Check your inbox and spam folder."
       );
     }
   }
@@ -100,6 +134,7 @@ function SignUp() {
             value={fullName}
             onChange={(e) => setFullName(e.target.value)}
             placeholder="Your full name"
+            autoComplete="name"
             required
           />
 
@@ -110,6 +145,7 @@ function SignUp() {
             value={email}
             onChange={(e) => setEmail(e.target.value)}
             placeholder="you@example.com"
+            autoComplete="email"
             required
           />
 
@@ -121,6 +157,7 @@ function SignUp() {
             onChange={(e) => setPassword(e.target.value)}
             placeholder="At least 8 characters"
             minLength={8}
+            autoComplete="new-password"
             required
           />
 
@@ -157,6 +194,26 @@ function SignUp() {
           </button>
 
         </form>
+
+        {confirmationEmail && (
+          <div className="resend-confirmation">
+            <p>
+              Didn't receive the confirmation email sent to{" "}
+              <strong>{confirmationEmail}</strong>?
+            </p>
+
+            <button
+              type="button"
+              onClick={handleResendConfirmation}
+              disabled={resending}
+            >
+              <Mail size={16} />
+              {resending
+                ? "Requesting email..."
+                : "Resend confirmation email"}
+            </button>
+          </div>
+        )}
 
         <p className="auth-switch">
           Already have an account?{" "}

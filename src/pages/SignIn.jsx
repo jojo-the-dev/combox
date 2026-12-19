@@ -2,80 +2,58 @@
 import { useState } from "react";
 import { Link, useNavigate } from "react-router-dom";
 import { supabase } from "../lib/supabase";
-import { useAuth } from "../context/AuthContext";
-import { ArrowRight, Mail } from "lucide-react";
+import { ArrowRight } from "lucide-react";
 import "./SignIn.css";
+import "./ForgotPassword.css";
 
 function SignIn() {
   const navigate = useNavigate();
-  const { user } = useAuth();
 
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
   const [error, setError] = useState("");
-  const [message, setMessage] = useState("");
   const [loading, setLoading] = useState(false);
-  const [resending, setResending] = useState(false);
 
   async function handleSignIn(e) {
     e.preventDefault();
 
     setError("");
-    setMessage("");
     setLoading(true);
 
-    const { error } = await supabase.auth.signInWithPassword({
-      email,
-      password,
-    });
+    const { data, error: signInError } =
+      await supabase.auth.signInWithPassword({
+        email: email.trim(),
+        password,
+      });
 
-    if (error) {
-      setError(error.message);
+    if (signInError) {
+      setError(signInError.message);
       setLoading(false);
       return;
     }
 
-    navigate("/");
-  }
+    // Check whether this account is a dedicated administrator.
+    const { data: adminRecord, error: adminError } = await supabase
+      .from("admin_users")
+      .select("user_id")
+      .eq("user_id", data.user.id)
+      .maybeSingle();
 
-  async function handleResendConfirmation() {
-    if (!email.trim()) {
-      setError("Enter your email address first.");
+    setLoading(false);
+
+    if (adminError) {
+      console.error("Admin lookup error:", adminError);
+      setError(
+        "You are signed in, but we could not verify your account permissions. Please try again."
+      );
       return;
     }
 
-    setError("");
-    setMessage("");
-    setResending(true);
-
-    const { error } = await supabase.auth.resend({
-      type: "signup",
-      email: email.trim(),
-      options: {
-        emailRedirectTo: window.location.origin,
-      },
-    });
-
-    if (error) {
-      setError(error.message);
+    if (adminRecord) {
+      navigate("/admin", { replace: true });
     } else {
-      setMessage(
-        "A new confirmation email has been requested. Check your inbox and spam folder."
-      );
+      navigate("/", { replace: true });
     }
-
-    setResending(false);
-  }
-
-  if (user) {
-    return (
-      <main className="auth-page">
-        <div className="auth-card">
-          <h1>You're already signed in.</h1>
-          <Link to="/">Return to ComBox</Link>
-        </div>
-      </main>
-    );
   }
 
   return (
@@ -104,26 +82,29 @@ function SignIn() {
             value={email}
             onChange={(e) => setEmail(e.target.value)}
             placeholder="you@example.com"
+            autoComplete="email"
             required
           />
 
           <label htmlFor="password">Password</label>
+
           <input
             id="password"
             type="password"
             value={password}
             onChange={(e) => setPassword(e.target.value)}
             placeholder="Enter your password"
+            autoComplete="current-password"
             required
           />
 
-          {error && (
-            <p className="auth-error">{error}</p>
-          )}
+          <div className="forgot-password-link">
+            <Link to="/forgot-password">
+              Forgot password?
+            </Link>
+          </div>
 
-          {message && (
-            <p className="auth-success">{message}</p>
-          )}
+          {error && <p className="auth-error">{error}</p>}
 
           <button type="submit" disabled={loading}>
             {loading ? "Signing in..." : "Sign in"}
@@ -131,21 +112,6 @@ function SignIn() {
           </button>
 
         </form>
-
-        <div className="resend-confirmation">
-          <p>Haven't confirmed your email address?</p>
-
-          <button
-            type="button"
-            onClick={handleResendConfirmation}
-            disabled={resending}
-          >
-            <Mail size={16} />
-            {resending
-              ? "Requesting email..."
-              : "Resend confirmation email"}
-          </button>
-        </div>
 
         <p className="auth-switch">
           Don't have an account?{" "}
