@@ -1,21 +1,40 @@
 
 import { useEffect, useState } from "react";
-import { ArrowUp, ArrowDown, Minus, Trophy } from "lucide-react";
-import { getLatestTop100Chart } from "../services/charts";
-import "./Charts.css";
+import {
+  ArrowUp,
+  ArrowDown,
+  Minus,
+  Trophy,
+  Star,
+  BookOpen,
+  Megaphone,
+  MessageSquare,
+  ArrowRight,
+  ExternalLink,
+} from "lucide-react";
 import { Link } from "react-router-dom";
+import { getLatestTop100Chart } from "../services/charts";
+import { getActiveComicSpotlights } from "../services/spotlights";
+import "./Charts.css";
 
 function formatDate(date) {
   if (!date) return "";
 
-  return new Date(`${date}T00:00:00`).toLocaleDateString(
-    "en-GB",
-    {
-      day: "numeric",
-      month: "short",
-      year: "numeric",
-    }
-  );
+  return new Date(`${date}T00:00:00`).toLocaleDateString("en-GB", {
+    day: "numeric",
+    month: "short",
+    year: "numeric",
+  });
+}
+
+function formatCampaignDate(date) {
+  if (!date) return "";
+
+  return new Date(date).toLocaleDateString("en-GB", {
+    day: "numeric",
+    month: "short",
+    year: "numeric",
+  });
 }
 
 function getMovement(entry) {
@@ -58,6 +77,11 @@ function Charts() {
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState("");
 
+  const [spotlights, setSpotlights] = useState([]);
+  const [spotlightsLoading, setSpotlightsLoading] = useState(true);
+  const [spotlightsError, setSpotlightsError] = useState("");
+
+  // Load the latest ComBox Top 100.
   useEffect(() => {
     async function loadChart() {
       try {
@@ -76,47 +100,70 @@ function Charts() {
     loadChart();
   }, []);
 
+  // Load active sponsored Comic Spotlights.
+  useEffect(() => {
+    async function loadSpotlights() {
+      try {
+        const result = await getActiveComicSpotlights();
+        setSpotlights(result);
+      } catch (err) {
+        console.error("Failed to load Comic Spotlights:", err);
+        setSpotlightsError(
+          "We couldn't load Comic Spotlights right now."
+        );
+      } finally {
+        setSpotlightsLoading(false);
+      }
+    }
+
+    loadSpotlights();
+  }, []);
+
   return (
     <main className="charts-page">
-
-      {/* CHART HERO */}
+      {/* HERO */}
       <section className="charts-hero">
         <div className="charts-container">
-          <span className="charts-eyebrow">
-            THE COMBOX SCOREBOARD
-          </span>
+          <span className="charts-eyebrow">THE COMBOX SCOREBOARD</span>
 
           <h1>
-            ComBox <span>Top 100</span>
+            The Comics <span>Industry.</span>
+            <br />
+            On The Charts.
           </h1>
 
           <p>
-            The comics getting attention. The creators making moves.
-            Discover the stories shaping the Nigerian comics scene.
+            Discover the comics making waves, the creators pushing boundaries,
+            and the stories shaping the African comics scene.
           </p>
 
           <div className="charts-hero-meta">
             <span>
               <Trophy size={16} />
-              100 RANKING POSITIONS
+              INDUSTRY RANKINGS
             </span>
-            <span>COMBOX CHARTS</span>
+            <span>CREATORS. COMICS. CULTURE.</span>
           </div>
+
+          <nav className="charts-navigation">
+            <a href="#top100">Top 100</a>
+            <a href="#boxwood">BoxWood</a>
+            <a href="#spotlights">Comic Spotlights</a>
+            <a href="#review-monday">Review Monday</a>
+          </nav>
         </div>
       </section>
 
-      {/* CHART CONTENT */}
-      <section className="charts-content">
+      {/* TOP 100 */}
+      <section className="charts-content" id="top100">
         <div className="charts-container">
-
           <div className="charts-section-heading">
             <div>
-              <span className="charts-eyebrow">
-                THE RANKINGS
-              </span>
-              <h2>Top 100 Comics</h2>
+              <span className="charts-eyebrow">THE FLAGSHIP CHART</span>
+              <h2>ComBox Top 100</h2>
               <p>
-                A snapshot of comic performance across eligible platforms.
+                The most influential and successful comics in the African
+                comics ecosystem, ranked by ComBox.
               </p>
             </div>
 
@@ -136,9 +183,7 @@ function Charts() {
               Loading ComBox rankings...
             </div>
           ) : error ? (
-            <div className="chart-message chart-error">
-              {error}
-            </div>
+            <div className="chart-message chart-error">{error}</div>
           ) : !chart || entries.length === 0 ? (
             <div className="chart-empty-state">
               <div className="chart-empty-icon">
@@ -152,10 +197,9 @@ function Charts() {
               <h3>The rankings are being prepared.</h3>
 
               <p>
-                We're building a reliable ranking system that measures
-                comic performance across eligible platforms.
-                The ComBox Top 100 will appear here once the first
-                chart has been calculated and published.
+                We're building an independent ranking system that measures
+                comic success and influence using available performance data
+                and documented signals.
               </p>
 
               <span className="chart-empty-note">
@@ -178,9 +222,9 @@ function Charts() {
 
                   return (
                     <Link
-                    to={`/comics/${comic.slug}`}
-                    className="chart-row"
-                    key={entry.id}
+                      to={`/comics/${comic.slug}`}
+                      className="chart-row"
+                      key={entry.id}
                     >
                       <div className="chart-rank">
                         {String(entry.rank_position).padStart(2, "0")}
@@ -193,15 +237,14 @@ function Charts() {
                             alt={`${comic.title} cover`}
                           />
                         ) : (
-                          <div className="chart-cover-placeholder">
-                            CB
-                          </div>
+                          <div className="chart-cover-placeholder">CB</div>
                         )}
 
                         <div className="chart-comic-info">
                           <h3>{comic.title}</h3>
                           <p>
-                            {comic.synopsis || "Discover this comic on ComBox."}
+                            {comic.synopsis ||
+                              "Discover this comic on ComBox."}
                           </p>
                         </div>
                       </div>
@@ -224,10 +267,243 @@ function Charts() {
               </p>
             </>
           )}
-
         </div>
       </section>
 
+      {/* BOXWOOD */}
+      <section
+        className="charts-feature-section boxwood-section"
+        id="boxwood"
+      >
+        <div className="charts-container">
+          <div className="feature-section-heading">
+            <div>
+              <span className="charts-eyebrow">THE COMBOX EDITORIAL</span>
+              <h2>BoxWood</h2>
+              <p>
+                A closer look at the creators, studios, publishers, and
+                projects worth knowing about.
+              </p>
+            </div>
+
+            <span className="feature-label">
+              <BookOpen size={15} />
+              EDITORIAL SPOTLIGHT
+            </span>
+          </div>
+
+          <div className="feature-empty-card">
+            <div className="feature-icon">
+              <BookOpen size={28} />
+            </div>
+
+            <div>
+              <h3>Every creator has a story.</h3>
+              <p>
+                BoxWood brings those stories to the forefront. Meet the people
+                building the African comics industry and discover the work
+                behind their worlds.
+              </p>
+              <span className="coming-soon-label">
+                EDITORIAL FEATURES COMING SOON
+              </span>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      {/* COMIC SPOTLIGHTS */}
+      <section className="charts-feature-section" id="spotlights">
+        <div className="charts-container">
+          <div className="feature-section-heading">
+            <div>
+              <span className="charts-eyebrow">DISCOVER SOMETHING NEW</span>
+              <h2>Comic Spotlights</h2>
+              <p>
+                Discover comics, explore new worlds, and find your next
+                favourite story.
+              </p>
+            </div>
+
+            <span className="feature-label sponsored-label">
+              <Megaphone size={15} />
+              SPONSORED FEATURES
+            </span>
+          </div>
+
+          {spotlightsLoading ? (
+            <div className="spotlight-message">
+              Loading Comic Spotlights...
+            </div>
+          ) : spotlightsError ? (
+            <div className="spotlight-message spotlight-error">
+              {spotlightsError}
+            </div>
+          ) : spotlights.length === 0 ? (
+            <div className="feature-empty-card">
+              <div className="feature-icon spotlight-icon">
+                <Star size={28} />
+              </div>
+
+              <div>
+                <h3>Put your comic in the spotlight.</h3>
+                <p>
+                  Comic Spotlights give creators and publishers a dedicated
+                  space to promote their work and reach new readers.
+                  Sponsored placements will be clearly labelled and will not
+                  affect the ComBox Top 100 ranking.
+                </p>
+                <span className="coming-soon-label">
+                  NO ACTIVE SPONSORED PLACEMENTS
+                </span>
+              </div>
+            </div>
+          ) : (
+            <div className="spotlight-grid">
+              {spotlights.map((spotlight) => {
+                const comic = spotlight.comic;
+                const image =
+                  spotlight.image_url || comic?.cover_image_url;
+
+                const destination =
+                  spotlight.destination_url ||
+                  (comic?.slug ? `/comics/${comic.slug}` : null);
+
+                return (
+                  <article
+                    className="spotlight-card"
+                    key={spotlight.id}
+                  >
+                    <div className="spotlight-image-wrap">
+                      {image ? (
+                        <img
+                          src={image}
+                          alt={spotlight.title}
+                          className="spotlight-image"
+                        />
+                      ) : (
+                        <div className="spotlight-image-placeholder">
+                          <Star size={32} />
+                          <span>COMBOX SPOTLIGHT</span>
+                        </div>
+                      )}
+
+                      <span className="spotlight-sponsored-badge">
+                        <Megaphone size={12} />
+                        SPONSORED
+                      </span>
+                    </div>
+
+                    <div className="spotlight-card-content">
+                      {comic?.title && (
+                        <span className="spotlight-comic-name">
+                          {comic.title}
+                        </span>
+                      )}
+
+                      <h3>{spotlight.title}</h3>
+
+                      <p>
+                        {spotlight.description ||
+                          comic?.synopsis ||
+                          "Discover this featured comic on ComBox."}
+                      </p>
+
+                      <div className="spotlight-card-footer">
+                        <span>
+                          {formatCampaignDate(spotlight.ends_at)
+                            ? `Until ${formatCampaignDate(
+                                spotlight.ends_at
+                              )}`
+                            : "Featured comic"}
+                        </span>
+
+                        {destination ? (
+                          destination.startsWith("/") ? (
+                            <Link
+                              to={destination}
+                              className="spotlight-visit-link"
+                            >
+                              Discover <ArrowRight size={15} />
+                            </Link>
+                          ) : (
+                            <a
+                              href={destination}
+                              target="_blank"
+                              rel="noopener noreferrer"
+                              className="spotlight-visit-link"
+                            >
+                              Discover <ExternalLink size={14} />
+                            </a>
+                          )
+                        ) : null}
+                      </div>
+                    </div>
+                  </article>
+                );
+              })}
+            </div>
+          )}
+        </div>
+      </section>
+
+      {/* REVIEW MONDAY */}
+      <section
+        className="charts-feature-section review-section"
+        id="review-monday"
+      >
+        <div className="charts-container">
+          <div className="feature-section-heading">
+            <div>
+              <span className="charts-eyebrow">THE COMBOX COMMUNITY</span>
+              <h2>Review Monday</h2>
+              <p>
+                One day. New reviews. Fresh opinions. More comics worth
+                discovering.
+              </p>
+            </div>
+
+            <span className="feature-label review-label">
+              <MessageSquare size={15} />
+              COMMUNITY REVIEWS
+            </span>
+          </div>
+
+          <div className="review-monday-card">
+            <div className="review-monday-content">
+              <span className="review-day">EVERY MONDAY</span>
+              <h3>Read it. Rate it. Talk about it.</h3>
+              <p>
+                Review Monday is ComBox's weekly space for readers and
+                administrators to share honest opinions about comics.
+                New reviews will be open for submission on Mondays.
+              </p>
+            </div>
+
+            <div className="review-monday-side">
+              <MessageSquare size={35} />
+              <span>YOUR VOICE</span>
+              <strong>Matters.</strong>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      {/* FOOTER CTA */}
+      <section className="charts-bottom-cta">
+        <div className="charts-container">
+          <span className="charts-eyebrow">BE PART OF THE MOVEMENT</span>
+          <h2>A bigger industry starts with being seen.</h2>
+          <p>
+            Discover comics, follow creators, and help build a stronger
+            comics ecosystem.
+          </p>
+
+          <Link to="/comics" className="charts-cta-link">
+            Explore Comics <ArrowRight size={17} />
+          </Link>
+        </div>
+      </section>
     </main>
   );
 }

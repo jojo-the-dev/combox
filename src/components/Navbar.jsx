@@ -31,7 +31,7 @@ function Navbar() {
           onClick={() => setMenuOpen(false)}
         >
           <img
-            src="public/covers/combox-logo.jpg"
+            src="covers/combox-logo.jpg"
             alt="ComBox logo"
             className="brand-logo"
           />

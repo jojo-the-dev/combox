@@ -1,122 +1,27 @@
 
 import "./Home.css";
 import { useEffect, useState } from "react";
-import { getPublishedComics } from "../services/comics";
+import {
+  Trophy,
+  Star,
+  BookOpen,
+  MessageSquare,
+  ArrowRight,
+  Megaphone,
+} from "lucide-react";
 import { Link } from "react-router-dom";
-
-const topComics = [
-  {
-    rank: "01",
-    title: "Sample Comic One",
-    creator: "Creator Name",
-    movement: "▲ 4",
-    movementType: "up",
-    cover: "/covers/comic-1.jpg",
-  },
-  {
-    rank: "02",
-    title: "Sample Comic Two",
-    creator: "Creator Name",
-    movement: "▲ 2",
-    movementType: "up",
-    cover: "/covers/comic-2.jpg",
-  },
-  {
-    rank: "03",
-    title: "Sample Comic Three",
-    creator: "Creator Name",
-    movement: "—",
-    movementType: "same",
-    cover: "/covers/comic-3.jpg",
-  },
-  {
-    rank: "04",
-    title: "Sample Comic Four",
-    creator: "Creator Name",
-    movement: "▼ 1",
-    movementType: "down",
-    cover: "/covers/comic-4.jpg",
-  },
-  {
-    rank: "05",
-    title: "Sample Comic Five",
-    creator: "Creator Name",
-    movement: "NEW",
-    movementType: "new",
-    cover: "/covers/comic-1.jpg",
-  },
-];
-
-
-const trendingComics = [
-  {
-    id: 1,
-    title: "Sample Comic One",
-    creator: "Creator Name",
-    category: "Superhero",
-    cover: "/covers/comic-1.jpg",
-    status: "TRENDING",
-  },
-  {
-    id: 2,
-    title: "Sample Comic Two",
-    creator: "Creator Name",
-    category: "Fantasy",
-    cover: "/covers/comic-2.jpg",
-    status: "TRENDING",
-  },
-  {
-    id: 3,
-    title: "Sample Comic Three",
-    creator: "Creator Name",
-    category: "Action",
-    cover: "/covers/comic-3.jpg",
-    status: "TRENDING",
-  },
-  {
-    id: 4,
-    title: "Sample Comic Four",
-    creator: "Creator Name",
-    category: "Adventure",
-    cover: "/covers/comic-4.jpg",
-    status: "TRENDING",
-  },
-];
-
-
-const boxwoodCreators = [
-  {
-    id: 1,
-    name: "Creator Name",
-    type: "COMIC CREATOR",
-    initials: "CN",
-    description:
-      "Meet the creative minds bringing original Nigerian stories to life.",
-  },
-  {
-    id: 2,
-    name: "Studio Name",
-    type: "COMIC STUDIO",
-    initials: "SN",
-    description:
-      "Discover the studio developing new worlds and unforgettable characters.",
-  },
-  {
-    id: 3,
-    name: "Publisher Name",
-    type: "PUBLISHER",
-    initials: "PN",
-    description:
-      "Explore the publishers helping Nigerian comics reach more readers.",
-  },
-];
-
+import { getPublishedComics } from "../services/comics";
+import { getLatestTop100Chart } from "../services/charts";
 
 function Home() {
-
   const [comics, setComics] = useState([]);
   const [loadingComics, setLoadingComics] = useState(true);
   const [comicError, setComicError] = useState(null);
+
+  const [chart, setChart] = useState(null);
+  const [chartEntries, setChartEntries] = useState([]);
+  const [loadingChart, setLoadingChart] = useState(true);
+  const [chartError, setChartError] = useState("");
 
   useEffect(() => {
     async function loadComics() {
@@ -131,18 +36,48 @@ function Home() {
       }
     }
 
+    async function loadChart() {
+      try {
+        const result = await getLatestTop100Chart();
+        setChart(result.chart);
+        setChartEntries(result.entries || []);
+      } catch (error) {
+        console.error("Failed to load ComBox Top 100:", error);
+        setChartError("Unable to load the rankings right now.");
+      } finally {
+        setLoadingChart(false);
+      }
+    }
+
     loadComics();
+    loadChart();
   }, []);
+
+  function getMovement(entry) {
+    if (!entry.previous_rank) {
+      return { label: "NEW", type: "new" };
+    }
+
+    const difference = entry.previous_rank - entry.rank_position;
+
+    if (difference > 0) {
+      return { label: `▲ ${difference}`, type: "up" };
+    }
+
+    if (difference < 0) {
+      return { label: `▼ ${Math.abs(difference)}`, type: "down" };
+    }
+
+    return { label: "—", type: "same" };
+  }
 
   return (
     <main className="home-page">
-
-      {/* HERO SECTION */}
+      {/* HERO */}
       <section className="hero-section">
         <div className="hero-content">
-
           <span className="hero-label">
-            THE HOME OF NIGERIAN COMICS
+            THE HOME OF AFRICAN COMICS
           </span>
 
           <h1>
@@ -151,216 +86,256 @@ function Home() {
           </h1>
 
           <p>
-            Explore Nigerian comics, discover the people creating them,
-            and follow the stories making waves across the industry.
+            Explore original African comics, discover the people creating
+            them, and follow the stories shaping the industry.
           </p>
 
           <div className="hero-buttons">
-            <a href="/charts" className="hero-primary-button">
+            <Link to="/charts" className="hero-primary-button">
               Explore the Charts
-            </a>
+            </Link>
 
-            <a href="/portfolios" className="hero-secondary-button">
+            <Link to="/portfolios" className="hero-secondary-button">
               Discover Creators
-            </a>
+            </Link>
           </div>
-
         </div>
 
-        
-    <div className="hero-visual">
-
-    <div className="comic-showcase">
-
-        <div className="comic-cover cover-one">
-        <img src="/covers/akogun.jpg" alt="Comic cover 1" />
-        </div>
-
-        <div className="comic-cover cover-two">
-        <img src="/covers/celestial eyes.jpg" alt="Comic cover 2" />
-        </div>
-
-        <div className="comic-cover cover-three">
-        <img src="/covers/e.x.o.jpg" alt="Comic cover 3" />
-        </div>
-
-        <div className="comic-cover cover-four">
-        <img src="/covers/g.prime.jpg" alt="Comic cover 4" />
-        </div>
-
-        <div className="showcase-label">
-        <span>THE COMBOX COLLECTION</span>
-        <p>Discover your next favourite story.</p>
-        </div>
-
-    </div>
-
-    </div>
-
-
-      </section>
-              {/* COMBOX TOP 100 PREVIEW */}
-      <section className="top100-section">
-        <div className="top100-container">
-
-          <div className="top100-heading">
-            <div>
-              <span className="section-eyebrow">THE COMBOX CHARTS</span>
-              <h2>ComBox <span>Top 100</span></h2>
-              <p>
-                The comics getting noticed. Discover what's rising,
-                what's trending, and who's making moves.
-              </p>
+        <div className="hero-visual">
+          <div className="comic-showcase">
+            <div className="comic-cover cover-one">
+              <img src="/covers/akogun.jpg" alt="Akogun comic cover" />
             </div>
 
-            <a href="/charts" className="top100-view-all">
-              View full chart <span>→</span>
-            </a>
+            <div className="comic-cover cover-two">
+              <img
+                src="/covers/celestial eyes.jpg"
+                alt="Celestial Eyes comic cover"
+              />
+            </div>
+
+            <div className="comic-cover cover-three">
+              <img src="/covers/e.x.o.jpg" alt="E.X.O comic cover" />
+            </div>
+
+            <div className="comic-cover cover-four">
+              <img src="/covers/g.prime.jpg" alt="G.Prime comic cover" />
+            </div>
+
+            <div className="showcase-label">
+              <span>THE COMBOX COLLECTION</span>
+              <p>Discover your next favourite story.</p>
+            </div>
           </div>
-
-          <div className="top100-list">
-
-            {topComics.map((comic) => (
-              <div className="top100-item" key={comic.rank}>
-
-                <div className="comic-rank">
-                  {comic.rank}
-                </div>
-
-                <div className="top100-cover">
-                  <img src={comic.cover} alt={comic.title} />
-                </div>
-
-                <div className="top100-info">
-                  <h3>{comic.title}</h3>
-                  <p>by {comic.creator}</p>
-                </div>
-
-                <div className={`comic-movement ${comic.movementType}`}>
-                  {comic.movement}
-                </div>
-
-                <div className="top100-arrow">
-                  →
-                </div>
-
-              </div>
-            ))}
-
-          </div>
-
-          <div className="top100-footer">
-            <span>COMBOX TOP 100</span>
-          </div>
-
         </div>
       </section>
 
-      
-      
-      {/* EXPLORE COMICS SECTION */}
-      <section className="trending-section">
-        <div className="trending-container">
-
-          <div className="trending-heading">
+      {/* COMBOX TOP 100 */}
+      <section className="top100-section">
+        <div className="top100-container">
+          <div className="top100-heading">
             <div>
               <span className="section-eyebrow">
-                DISCOVER ORIGINAL STORIES
+                THE FLAGSHIP INDUSTRY CHART
               </span>
 
               <h2>
-                Explore <span>Comics</span>
+                ComBox <span>Top 100</span>
               </h2>
 
               <p>
-                Discover Nigerian comics, meet new characters
-                and find your next favourite story.
+                The most influential and successful comics in the African
+                comics ecosystem, ranked by ComBox.
               </p>
             </div>
 
-            <a href="/charts" className="trending-view-all">
-              Explore all comics <span>→</span>
-            </a>
+            <Link to="/charts" className="top100-view-all">
+              View full chart <span>→</span>
+            </Link>
           </div>
 
-          {loadingComics ? (
-            <p className="comics-message">
-              Loading comics...
-            </p>
-          ) : comicError ? (
-            <p className="comics-message comics-error">
-              {comicError}
-            </p>
-          ) : comics.length === 0 ? (
-            <p className="comics-message">
-              No comics have been added yet. Check back soon.
-            </p>
+          {loadingChart ? (
+            <div className="home-chart-message">
+              Loading ComBox rankings...
+            </div>
+          ) : chartError ? (
+            <div className="home-chart-message home-chart-error">
+              {chartError}
+            </div>
+          ) : !chart || chartEntries.length === 0 ? (
+            <div className="home-chart-empty">
+              <Trophy size={28} />
+
+              <h3>The first chart is on the way.</h3>
+
+              <p>
+                We're building an independent ranking system to measure
+                comic success and influence. The ComBox Top 100 will
+                appear here when the first chart is published.
+              </p>
+
+              <span>NO RANKINGS PUBLISHED YET</span>
+            </div>
           ) : (
+            <div className="top100-list">
+              {chartEntries.slice(0, 5).map((entry) => {
+                const comic = entry.comic;
+                const movement = getMovement(entry);
 
-          <div className="trending-grid">
-            {comics.map((comic) => (
-              <Link
-                to={`/comics/${comic.slug}`}
-                className="trending-card"
-                key={comic.id}
-              >
-
-                <div className="trending-image">
-
-                  {comic.cover_image_url ? (
-                    <img
-                      src={comic.cover_image_url}
-                      alt={`${comic.title} comic cover`}
-                    />
-                  ) : (
-                    <div className="trending-image-placeholder">
-                      <span>COMBOX</span>
-                      <p>{comic.title}</p>
+                return (
+                  <Link
+                    to={`/comics/${comic.slug}`}
+                    className="top100-item"
+                    key={entry.id}
+                  >
+                    <div className="comic-rank">
+                      {String(entry.rank_position).padStart(2, "0")}
                     </div>
-                  )}
 
-                  <span className="trending-tag">
-                    <span className="trending-dot"></span>
-                    {comic.country_code === "NG"
-                      ? "NIGERIAN COMIC"
-                      : "COMIC"}
-                  </span>
+                    <div className="top100-cover">
+                      {comic.cover_image_url ? (
+                        <img
+                          src={comic.cover_image_url}
+                          alt={`${comic.title} cover`}
+                        />
+                      ) : (
+                        <div className="home-cover-placeholder">CB</div>
+                      )}
+                    </div>
 
-                </div>
+                    <div className="top100-info">
+                      <h3>{comic.title}</h3>
+                      <p>
+                        {comic.synopsis || "Discover this comic on ComBox."}
+                      </p>
+                    </div>
 
-                <div className="trending-card-info">
+                    <div className={`comic-movement ${movement.type}`}>
+                      {movement.label}
+                    </div>
 
-                  <span className="trending-category">
-                    {comic.status === "completed"
-                      ? "COMPLETED"
-                      : "PUBLISHED"}
-                  </span>
-
-                  <h3>{comic.title}</h3>
-
-                  <p>
-                    {comic.synopsis || "Discover this comic on ComBox."}
-                  </p>
-
-                </div>
-
-              </Link>
-            ))}
-          </div>
-
+                    <div className="top100-arrow">→</div>
+                  </Link>
+                );
+              })}
+            </div>
           )}
 
+          <div className="top100-footer">
+            <span>COMBOX TOP 100</span>
+            {chart && <span>OFFICIAL CHART</span>}
+          </div>
         </div>
       </section>
 
-      {/* BOXWOOD SPOTLIGHT */}
+      {/* COMIC SPOTLIGHTS */}
+      <section className="trending-section">
+        <div className="trending-container">
+          <div className="trending-heading">
+            <div>
+              <span className="section-eyebrow">
+                DISCOVER SOMETHING NEW
+              </span>
+
+              <h2>
+                Comic <span>Spotlights</span>
+              </h2>
+
+              <p>
+                Find your next favourite comic. Explore new worlds,
+                discover fresh stories, and support the creators behind them.
+              </p>
+            </div>
+
+            <Link to="/charts#spotlights" className="trending-view-all">
+              View Spotlights <span>→</span>
+            </Link>
+          </div>
+
+          {loadingComics ? (
+            <p className="comics-message">Loading comics...</p>
+          ) : comicError ? (
+            <p className="comics-message comics-error">{comicError}</p>
+          ) : comics.length === 0 ? (
+            <div className="spotlights-empty">
+              <Star size={28} />
+
+              <h3>Great stories deserve the spotlight.</h3>
+
+              <p>
+                Comic Spotlights will help readers discover comics
+                and give creators a new way to promote their work.
+              </p>
+
+              <Link to="/charts#spotlights">
+                Learn about Comic Spotlights <ArrowRight size={16} />
+              </Link>
+            </div>
+          ) : (
+            <div className="trending-grid">
+              {comics.slice(0, 4).map((comic) => (
+                <Link
+                  to={`/comics/${comic.slug}`}
+                  className="trending-card"
+                  key={comic.id}
+                >
+                  <div className="trending-image">
+                    {comic.cover_image_url ? (
+                      <img
+                        src={comic.cover_image_url}
+                        alt={`${comic.title} comic cover`}
+                      />
+                    ) : (
+                      <div className="trending-image-placeholder">
+                        <span>COMBOX</span>
+                        <p>{comic.title}</p>
+                      </div>
+                    )}
+
+                    <span className="trending-tag">
+                      <span className="trending-dot"></span>
+                      COMIC SPOTLIGHT
+                    </span>
+                  </div>
+
+                  <div className="trending-card-info">
+                    <span className="trending-category">
+                      {comic.country_code === "NG"
+                        ? "NIGERIAN COMIC"
+                        : "AFRICAN COMIC"}
+                    </span>
+
+                    <h3>{comic.title}</h3>
+
+                    <p>
+                      {comic.synopsis || "Discover this comic on ComBox."}
+                    </p>
+                  </div>
+                </Link>
+              ))}
+            </div>
+          )}
+
+          <div className="spotlights-promo-note">
+            <Megaphone size={18} />
+
+            <p>
+              Want more readers to discover your comic?
+              <strong> Sponsored Spotlights are coming soon.</strong>
+              All sponsored placements will be labelled and will not
+              influence the ComBox Top 100.
+            </p>
+          </div>
+        </div>
+      </section>
+
+      {/* BOXWOOD */}
       <section className="boxwood-section">
         <div className="boxwood-container">
-
           <div className="boxwood-heading">
             <div>
               <span className="section-eyebrow">
-                THE PEOPLE BEHIND THE PANELS
+                THE COMBOX EDITORIAL
               </span>
 
               <h2>
@@ -369,72 +344,117 @@ function Home() {
 
               <p>
                 Meet the creators, studios and publishers shaping
-                the Nigerian comics industry.
+                the African comics industry.
               </p>
             </div>
 
-            <a href="/portfolios" className="boxwood-view-all">
-              Explore all portfolios <span>→</span>
-            </a>
+            <Link to="/portfolios" className="boxwood-view-all">
+              Explore portfolios <span>→</span>
+            </Link>
           </div>
 
           <div className="boxwood-grid">
-
-            {boxwoodCreators.map((creator) => (
-              <article className="boxwood-card" key={creator.id}>
-
+            {[
+              {
+                id: 1,
+                name: "Creators",
+                type: "COMIC CREATORS",
+                initials: "CR",
+                description:
+                  "Meet the creative minds bringing original African stories to life.",
+              },
+              {
+                id: 2,
+                name: "Studios",
+                type: "COMIC STUDIOS",
+                initials: "ST",
+                description:
+                  "Discover the studios developing new worlds and unforgettable characters.",
+              },
+              {
+                id: 3,
+                name: "Publishers",
+                type: "PUBLISHERS",
+                initials: "PB",
+                description:
+                  "Explore the publishers helping African comics reach more readers.",
+              },
+            ].map((item) => (
+              <article className="boxwood-card" key={item.id}>
                 <div className="boxwood-card-top">
                   <span className="boxwood-label">
                     BOXWOOD SPOTLIGHT
                   </span>
 
-                  <div className="boxwood-avatar">
-                    {creator.initials}
-                  </div>
+                  <div className="boxwood-avatar">{item.initials}</div>
 
-                  <span className="boxwood-type">
-                    {creator.type}
-                  </span>
+                  <span className="boxwood-type">{item.type}</span>
                 </div>
 
                 <div className="boxwood-card-info">
+                  <h3>{item.name}</h3>
 
-                  <h3>{creator.name}</h3>
+                  <p>{item.description}</p>
 
-                  <p>{creator.description}</p>
-
-                  <a href="/portfolios" className="boxwood-link">
-                    View portfolio <span>→</span>
-                  </a>
-
+                  <Link to="/portfolios" className="boxwood-link">
+                    Discover {item.name.toLowerCase()} <span>→</span>
+                  </Link>
                 </div>
-
               </article>
             ))}
-
           </div>
 
           <div className="boxwood-bottom">
-            <p>
-              Every great comic universe starts with a creator.
-            </p>
+            <p>Every great comic universe starts with a creator.</p>
 
-            <a href="/portfolios">
+            <Link to="/portfolios">
               Discover the people behind the stories
-            </a>
+            </Link>
           </div>
-
         </div>
       </section>
 
+      {/* REVIEW MONDAY */}
+      <section className="review-monday-home">
+        <div className="review-monday-container">
+          <div className="review-monday-copy">
+            <span className="section-eyebrow">
+              THE COMBOX COMMUNITY
+            </span>
 
-      {/* JOIN COMBOX SECTION */}
+            <h2>
+              Every Monday, <span>the readers speak.</span>
+            </h2>
+
+            <p>
+              Review Monday is our weekly space for readers and
+              administrators to share honest opinions about comics.
+              Read reviews, discover new stories, and join the conversation.
+            </p>
+
+            <Link to="/charts#review-monday" className="review-home-link">
+              Discover Review Monday <ArrowRight size={17} />
+            </Link>
+          </div>
+
+          <div className="review-monday-visual">
+            <MessageSquare size={35} />
+
+            <span>REVIEW MONDAY</span>
+
+            <h3>Read it.<br />Rate it.<br />Talk about it.</h3>
+
+            <div className="review-day-tag">EVERY MONDAY</div>
+          </div>
+        </div>
+      </section>
+
+      {/* JOIN COMBOX */}
       <section className="join-combox-section">
         <div className="join-combox-container">
-
           <div className="join-combox-heading">
             <span className="join-eyebrow">
-              THE FUTURE OF NIGERIAN COMICS
+              THE FUTURE OF AFRICAN COMICS
             </span>
 
             <h2>
@@ -443,38 +463,32 @@ function Home() {
             </h2>
 
             <p>
-              Whether you're here to discover great stories or
-              share the ones you're creating, there's a place for
-              you at ComBox.
+              Whether you're here to discover great stories or share
+              the ones you're creating, there's a place for you at ComBox.
             </p>
           </div>
 
           <div className="join-combox-grid">
-
-            {/* READERS */}
             <div className="join-card reader-card">
               <div className="join-card-icon">
                 <span>01</span>
               </div>
 
-              <span className="join-card-label">
-                FOR READERS
-              </span>
+              <span className="join-card-label">FOR READERS</span>
 
               <h3>Find your next favourite story.</h3>
 
               <p>
-                Explore Nigerian comics, discover new creators,
+                Explore African comics, discover new creators,
                 follow your favourites and join conversations
                 with other readers.
               </p>
 
-              <a href="/signup?type=reader" className="join-card-button">
+              <Link to="/signup?type=reader" className="join-card-button">
                 Join as a Reader <span>→</span>
-              </a>
+              </Link>
             </div>
 
-            {/* CREATORS */}
             <div className="join-card creator-card">
               <div className="join-card-icon">
                 <span>02</span>
@@ -487,28 +501,23 @@ function Home() {
               <h3>Put your work on the map.</h3>
 
               <p>
-                Create your ComBox portfolio, showcase your
-                projects and make it easier for readers and
-                industry professionals to discover your work.
+                Create your ComBox portfolio, showcase your projects,
+                and make it easier for readers and industry professionals
+                to discover your work.
               </p>
 
-              <a href="/signup?type=creator" className="join-card-button">
+              <Link to="/signup?type=creator" className="join-card-button">
                 Create Your Portfolio <span>→</span>
-              </a>
+              </Link>
             </div>
-
           </div>
 
           <div className="join-combox-footer">
-            <p>
-              Nigerian comics deserve a bigger audience.
-            </p>
+            <p>African comics deserve a bigger audience.</p>
             <span>COMICS BOX OFFICE</span>
           </div>
-
         </div>
       </section>
-
     </main>
   );
 }

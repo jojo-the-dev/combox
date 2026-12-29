@@ -9,20 +9,20 @@
   margin: 0 auto;
 }
 
-/* CHART HERO */
-
-.charts-hero {
-  background: linear-gradient(120deg, #1E285A, #3F54B8);
-  color: white;
-  padding: 85px 0 75px;
-}
-
 .charts-eyebrow {
   display: inline-block;
   color: var(--gold);
   font-size: 11px;
   font-weight: 800;
   letter-spacing: 1.8px;
+}
+
+/* HERO */
+
+.charts-hero {
+  background: linear-gradient(120deg, #1e285a, #3f54b8);
+  color: white;
+  padding: 85px 0 65px;
 }
 
 .charts-hero h1 {
@@ -60,13 +60,39 @@
   gap: 8px;
 }
 
-/* CHART CONTENT */
+/* SECTION NAVIGATION */
 
-.charts-content {
-  padding: 65px 0 90px;
+.charts-navigation {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px;
+  margin-top: 35px;
 }
 
-.charts-section-heading {
+.charts-navigation a {
+  padding: 10px 16px;
+  border: 1px solid rgba(255, 255, 255, 0.25);
+  border-radius: 30px;
+  color: white;
+  font-size: 12px;
+  font-weight: 700;
+  text-decoration: none;
+  transition: background 0.2s, border-color 0.2s;
+}
+
+.charts-navigation a:hover {
+  background: rgba(255, 255, 255, 0.12);
+  border-color: var(--gold);
+}
+
+/* TOP 100 */
+
+.charts-content {
+  padding: 65px 0 85px;
+}
+
+.charts-section-heading,
+.feature-section-heading {
   display: flex;
   justify-content: space-between;
   align-items: flex-end;
@@ -74,19 +100,24 @@
   margin-bottom: 30px;
 }
 
-.charts-section-heading h2 {
+.charts-section-heading h2,
+.feature-section-heading h2 {
   color: var(--navy);
   font-size: 30px;
   margin: 8px 0;
 }
 
-.charts-section-heading p {
+.charts-section-heading p,
+.feature-section-heading p {
   color: var(--muted);
   font-size: 14px;
+  line-height: 1.7;
+  max-width: 620px;
 }
 
 .chart-period {
   text-align: right;
+  flex-shrink: 0;
 }
 
 .chart-period span {
@@ -160,7 +191,7 @@
 }
 
 .chart-error {
-  color: #C0392B;
+  color: #c0392b;
 }
 
 /* RANKING TABLE */
@@ -187,6 +218,13 @@
   border: 1px solid var(--border);
   border-bottom: none;
   min-height: 105px;
+  color: inherit;
+  text-decoration: none;
+  transition: background 0.2s;
+}
+
+.chart-row:hover {
+  background: #f7f8fc;
 }
 
 .chart-row:first-child {
@@ -263,11 +301,11 @@
 }
 
 .chart-movement.up {
-  color: #16834B;
+  color: #16834b;
 }
 
 .chart-movement.down {
-  color: #D34B4B;
+  color: #d34b4b;
 }
 
 .chart-movement.same {
@@ -286,6 +324,198 @@
   font-size: 12px;
 }
 
+/* FEATURE SECTIONS */
+
+.charts-feature-section {
+  padding: 75px 0;
+  background: white;
+}
+
+.boxwood-section {
+  background: #f5f6fa;
+}
+
+.feature-section-heading {
+  align-items: center;
+}
+
+.feature-label {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  flex-shrink: 0;
+  padding: 10px 14px;
+  border-radius: 6px;
+  background: #edf0fa;
+  color: #34469d;
+  font-size: 10px;
+  font-weight: 800;
+  letter-spacing: 0.8px;
+}
+
+.sponsored-label {
+  background: #fff4e5;
+  color: #9b5c11;
+}
+
+.review-label {
+  background: #e8f5ed;
+  color: #247348;
+}
+
+.feature-empty-card {
+  display: flex;
+  align-items: flex-start;
+  gap: 25px;
+  padding: 35px;
+  border: 1px solid var(--border);
+  border-radius: 16px;
+  background: white;
+}
+
+.feature-icon {
+  width: 60px;
+  height: 60px;
+  flex-shrink: 0;
+  display: grid;
+  place-items: center;
+  border-radius: 12px;
+  background: #edf0fa;
+  color: #34469d;
+}
+
+.spotlight-icon {
+  background: #fff4e5;
+  color: #9b5c11;
+}
+
+.feature-empty-card h3 {
+  color: var(--navy);
+  font-size: 21px;
+  margin-bottom: 12px;
+}
+
+.feature-empty-card p {
+  color: var(--muted);
+  font-size: 14px;
+  line-height: 1.8;
+  max-width: 700px;
+}
+
+.coming-soon-label {
+  display: inline-block;
+  margin-top: 20px;
+  font-size: 10px;
+  font-weight: 800;
+  letter-spacing: 1px;
+  color: var(--primary);
+}
+
+/* REVIEW MONDAY */
+
+.review-section {
+  background: #f5f6fa;
+}
+
+.review-monday-card {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 240px;
+  gap: 35px;
+  align-items: center;
+  padding: 40px;
+  background: linear-gradient(120deg, #1e285a, #3f54b8);
+  border-radius: 16px;
+  color: white;
+}
+
+.review-day {
+  display: inline-block;
+  padding: 8px 12px;
+  border-radius: 5px;
+  background: var(--gold);
+  color: #1e285a;
+  font-size: 10px;
+  font-weight: 900;
+  letter-spacing: 1px;
+}
+
+.review-monday-content h3 {
+  font-size: 28px;
+  margin: 18px 0 12px;
+}
+
+.review-monday-content p {
+  max-width: 620px;
+  color: rgba(255, 255, 255, 0.8);
+  font-size: 14px;
+  line-height: 1.8;
+}
+
+.review-monday-side {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  padding: 25px;
+  border: 1px solid rgba(255, 255, 255, 0.2);
+  border-radius: 12px;
+  color: var(--gold);
+}
+
+.review-monday-side span {
+  margin-top: 15px;
+  font-size: 10px;
+  font-weight: 800;
+  letter-spacing: 1.5px;
+}
+
+.review-monday-side strong {
+  margin-top: 5px;
+  font-size: 24px;
+  color: white;
+}
+
+/* BOTTOM CTA */
+
+.charts-bottom-cta {
+  padding: 75px 0;
+  background: #1e285a;
+  color: white;
+  text-align: center;
+}
+
+.charts-bottom-cta h2 {
+  margin: 15px 0;
+  font-size: clamp(25px, 4vw, 36px);
+}
+
+.charts-bottom-cta p {
+  max-width: 600px;
+  margin: 0 auto;
+  color: rgba(255, 255, 255, 0.75);
+  font-size: 14px;
+  line-height: 1.8;
+}
+
+.charts-cta-link {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  margin-top: 25px;
+  padding: 13px 22px;
+  border-radius: 6px;
+  background: var(--gold);
+  color: #1e285a;
+  font-size: 13px;
+  font-weight: 800;
+  text-decoration: none;
+  transition: transform 0.2s;
+}
+
+.charts-cta-link:hover {
+  transform: translateY(-2px);
+}
+
 /* MOBILE */
 
 @media (max-width: 700px) {
@@ -293,7 +523,17 @@
     padding: 65px 0 55px;
   }
 
-  .charts-section-heading {
+  .charts-navigation {
+    gap: 8px;
+  }
+
+  .charts-navigation a {
+    padding: 9px 12px;
+    font-size: 11px;
+  }
+
+  .charts-section-heading,
+  .feature-section-heading {
     flex-direction: column;
     align-items: flex-start;
   }
@@ -348,9 +588,243 @@
   .chart-movement {
     display: none;
   }
+
+  .feature-empty-card {
+    flex-direction: column;
+    padding: 25px;
+  }
+
+  .feature-label {
+    white-space: normal;
+  }
+
+  .review-monday-card {
+    grid-template-columns: 1fr;
+    padding: 25px;
+  }
+
+  .review-monday-content h3 {
+    font-size: 24px;
+  }
+
+  .review-monday-side {
+    padding: 20px;
+  }
 }
 
-.chart-row {
-  color: inherit;
+
+/* ==========================================
+   COMIC SPOTLIGHTS
+========================================== */
+
+.spotlight-message {
+  padding: 45px 20px;
+  background: white;
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  text-align: center;
+  color: var(--muted);
+  font-size: 14px;
+}
+
+.spotlight-error {
+  color: #c0392b;
+}
+
+.spotlight-grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 22px;
+}
+
+.spotlight-card {
+  min-width: 0;
+  overflow: hidden;
+  background: white;
+  border: 1px solid var(--border);
+  border-radius: 13px;
+  transition: transform 0.2s, box-shadow 0.2s;
+}
+
+.spotlight-card:hover {
+  transform: translateY(-4px);
+  box-shadow: 0 12px 28px rgba(30, 40, 90, 0.09);
+}
+
+.spotlight-image-wrap {
+  position: relative;
+  width: 100%;
+  height: 235px;
+  overflow: hidden;
+  background: #edf0fa;
+}
+
+.spotlight-image {
+  width: 100%;
+  height: 100%;
+  display: block;
+  object-fit: cover;
+  transition: transform 0.3s;
+}
+
+.spotlight-card:hover .spotlight-image {
+  transform: scale(1.04);
+}
+
+.spotlight-image-placeholder {
+  width: 100%;
+  height: 100%;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 12px;
+  color: #34469d;
+  background: #edf0fa;
+}
+
+.spotlight-image-placeholder span {
+  font-size: 10px;
+  font-weight: 800;
+  letter-spacing: 1.5px;
+}
+
+.spotlight-sponsored-badge {
+  position: absolute;
+  top: 13px;
+  left: 13px;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 8px 11px;
+  border-radius: 5px;
+  background: #fff4e5;
+  color: #92540c;
+  font-size: 9px;
+  font-weight: 900;
+  letter-spacing: 0.8px;
+}
+
+.spotlight-card-content {
+  padding: 22px;
+}
+
+.spotlight-comic-name {
+  display: block;
+  margin-bottom: 8px;
+  color: var(--primary);
+  font-size: 10px;
+  font-weight: 800;
+  letter-spacing: 0.8px;
+  text-transform: uppercase;
+}
+
+.spotlight-card-content h3 {
+  margin: 0 0 10px;
+  color: var(--navy);
+  font-size: 19px;
+  line-height: 1.4;
+}
+
+.spotlight-card-content p {
+  min-height: 65px;
+  margin: 0;
+  color: var(--muted);
+  font-size: 13px;
+  line-height: 1.7;
+  display: -webkit-box;
+  -webkit-line-clamp: 3;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+}
+
+.spotlight-card-footer {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  margin-top: 20px;
+  padding-top: 15px;
+  border-top: 1px solid var(--border);
+}
+
+.spotlight-card-footer > span {
+  color: var(--muted);
+  font-size: 11px;
+}
+
+.spotlight-visit-link {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  flex-shrink: 0;
+  color: var(--primary);
+  font-size: 12px;
+  font-weight: 800;
   text-decoration: none;
+}
+
+.spotlight-visit-link:hover {
+  color: var(--navy);
+}
+
+
+/* ==========================================
+   SPOTLIGHT RESPONSIVENESS
+========================================== */
+
+@media (max-width: 900px) {
+  .spotlight-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+@media (max-width: 700px) {
+  .spotlight-grid {
+    gap: 15px;
+  }
+
+  .spotlight-image-wrap {
+    height: 200px;
+  }
+
+  .spotlight-card-content {
+    padding: 16px;
+  }
+
+  .spotlight-card-content h3 {
+    font-size: 16px;
+  }
+
+  .spotlight-card-content p {
+    font-size: 12px;
+  }
+
+  .spotlight-card-footer {
+    align-items: flex-start;
+    flex-direction: column;
+  }
+}
+
+@media (max-width: 480px) {
+  .spotlight-grid {
+    grid-template-columns: 1fr;
+  }
+
+  .spotlight-image-wrap {
+    height: 250px;
+  }
+
+  .spotlight-card-content {
+    padding: 20px;
+  }
+
+  .spotlight-card-content h3 {
+    font-size: 19px;
+  }
+
+  .spotlight-card-footer {
+    flex-direction: row;
+    align-items: center;
+  }
 }
