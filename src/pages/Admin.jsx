@@ -25,7 +25,7 @@ import {
 
 import "./Admin.css";
 import CreatorCredits from "../components/CreatorCredits";
-
+import SeriesPermissions from "../components/SeriesPermissions";
 
 const emptyForm = {
   title: "",
@@ -419,6 +419,11 @@ The ComBox Team`;
       </section>
 
       <CreatorCredits adminUserId={user?.id} />
+
+      <SeriesPermissions
+        comics={comics}
+        adminUserId={user?.id}
+      />
 
       <section className="comic-admin-section">
         <div className="comic-admin-heading">

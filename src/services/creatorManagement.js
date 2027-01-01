@@ -5,7 +5,6 @@ import { supabase } from "../lib/supabase";
 // ADMIN: CREATOR CREDIT VERIFICATION
 // ============================================
 
-// Retrieve credits for admin review.
 export async function getAdminCreditReview({
   status = "all",
   search = "",
@@ -53,8 +52,6 @@ export async function getAdminCreditReview({
   return data ?? [];
 }
 
-
-// Verify, reject or return a credit to pending status.
 export async function updateCreditVerification({
   creditId,
   status,
@@ -85,12 +82,12 @@ export async function updateCreditVerification({
   return data;
 }
 
-
 // ============================================
 // ADMIN: SERIES MANAGEMENT PERMISSIONS
 // ============================================
 
-// Retrieve verified registered credits and their permissions.
+// Get verified registered creators and their active permissions.
+// Each creative entity appears only once, even if it has multiple credits.
 export async function getSeriesCreatorManagement(comicId) {
   const { data: credits, error: creditsError } = await supabase
     .from("comic_credits")
@@ -130,14 +127,30 @@ export async function getSeriesCreatorManagement(comicId) {
 
   if (permissionsError) throw permissionsError;
 
-  return (credits ?? []).map((credit) => ({
-    ...credit,
-    permission: (permissions ?? []).find(
-      (permission) => permission.entity_id === credit.entity_id
-    ) ?? null,
-  }));
-}
+  const uniqueEntities = new Map();
 
+  for (const credit of credits ?? []) {
+    if (!credit.entity?.id) continue;
+
+    const existing = uniqueEntities.get(credit.entity_id);
+
+    if (existing) {
+      existing.credits.push(credit);
+    } else {
+      uniqueEntities.set(credit.entity_id, {
+        entity_id: credit.entity_id,
+        entity: credit.entity,
+        credits: [credit],
+        permission:
+          (permissions ?? []).find(
+            (permission) => permission.entity_id === credit.entity_id
+          ) ?? null,
+      });
+    }
+  }
+
+  return Array.from(uniqueEntities.values());
+}
 
 // Grant or update permissions for a verified creative entity.
 export async function grantSeriesPermissions({
@@ -148,17 +161,27 @@ export async function grantSeriesPermissions({
   adminUserId,
   notes = null,
 }) {
+  if (!comicId || !entityId) {
+    throw new Error("A series and creator must be selected.");
+  }
+
+  if (!adminUserId) {
+    throw new Error("Your administrator session could not be verified.");
+  }
+
   if (!canManageReleases && !canManageReadingLinks) {
     throw new Error("Select at least one management permission.");
   }
 
-  // Confirm that this entity has a verified credit on this series.
+  // Confirm that this entity has at least one verified credit.
+  // limit(1) handles creators with multiple verified roles on one series.
   const { data: verifiedCredit, error: creditError } = await supabase
     .from("comic_credits")
     .select("id")
     .eq("comic_id", comicId)
     .eq("entity_id", entityId)
     .eq("verification_status", "verified")
+    .limit(1)
     .maybeSingle();
 
   if (creditError) throw creditError;
@@ -169,7 +192,6 @@ export async function grantSeriesPermissions({
     );
   }
 
-  // Check whether this entity already has active permissions.
   const { data: existing, error: existingError } = await supabase
     .from("comic_series_permissions")
     .select("id")
@@ -213,7 +235,6 @@ export async function grantSeriesPermissions({
 
   return result.data;
 }
-
 
 // Revoke all management permissions for an entity on a series.
 export async function revokeSeriesPermissions(permissionId) {
