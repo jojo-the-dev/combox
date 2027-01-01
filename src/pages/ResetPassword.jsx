@@ -1,8 +1,7 @@
-
 import { useEffect, useState } from "react";
 import { Link, useNavigate } from "react-router-dom";
 import { supabase } from "../lib/supabase";
-import { ArrowRight } from "lucide-react";
+import { ArrowRight, Eye, EyeOff } from "lucide-react";
 import "./ResetPassword.css";
 
 function ResetPassword() {
@@ -10,6 +9,10 @@ function ResetPassword() {
 
   const [password, setPassword] = useState("");
   const [confirmPassword, setConfirmPassword] = useState("");
+
+  const [showPassword, setShowPassword] = useState(false);
+  const [showConfirmPassword, setShowConfirmPassword] = useState(false);
+
   const [ready, setReady] = useState(false);
   const [checking, setChecking] = useState(true);
   const [error, setError] = useState("");
@@ -121,8 +124,8 @@ function ResetPassword() {
           <h1>Recovery link unavailable</h1>
 
           <p className="auth-description">
-            This link may have expired or already been used.
-            Request a new password recovery link to continue.
+            This link may have expired or already been used. Request a new
+            password recovery link to continue.
           </p>
 
           <Link to="/forgot-password" className="recovery-link">
@@ -136,7 +139,6 @@ function ResetPassword() {
   return (
     <main className="auth-page">
       <div className="auth-card">
-
         <Link to="/" className="auth-brand">
           ComBox
         </Link>
@@ -150,32 +152,72 @@ function ResetPassword() {
         </p>
 
         <form onSubmit={handleSubmit}>
-          <label htmlFor="newPassword">New password</label>
+          <div className="password-field">
+            <label htmlFor="newPassword">New password</label>
 
-          <input
-            id="newPassword"
-            type="password"
-            value={password}
-            onChange={(e) => setPassword(e.target.value)}
-            placeholder="At least 8 characters"
-            minLength={8}
-            autoComplete="new-password"
-            required
-          />
+            <div className="password-input-wrap">
+              <input
+                id="newPassword"
+                type={showPassword ? "text" : "password"}
+                value={password}
+                onChange={(e) => setPassword(e.target.value)}
+                placeholder="At least 8 characters"
+                minLength={8}
+                autoComplete="new-password"
+                required
+              />
 
-          <label htmlFor="confirmPassword">
-            Confirm new password
-          </label>
+              <button
+                type="button"
+                className="password-toggle"
+                onClick={() => setShowPassword((prev) => !prev)}
+                aria-label={showPassword ? "Hide password" : "Show password"}
+                aria-pressed={showPassword}
+              >
+                {showPassword ? (
+                  <EyeOff size={19} />
+                ) : (
+                  <Eye size={19} />
+                )}
+              </button>
+            </div>
+          </div>
 
-          <input
-            id="confirmPassword"
-            type="password"
-            value={confirmPassword}
-            onChange={(e) => setConfirmPassword(e.target.value)}
-            placeholder="Enter your new password again"
-            autoComplete="new-password"
-            required
-          />
+          <div className="password-field">
+            <label htmlFor="confirmPassword">Confirm new password</label>
+
+            <div className="password-input-wrap">
+              <input
+                id="confirmPassword"
+                type={showConfirmPassword ? "text" : "password"}
+                value={confirmPassword}
+                onChange={(e) => setConfirmPassword(e.target.value)}
+                placeholder="Enter your new password again"
+                autoComplete="new-password"
+                required
+              />
+
+              <button
+                type="button"
+                className="password-toggle"
+                onClick={() =>
+                  setShowConfirmPassword((prev) => !prev)
+                }
+                aria-label={
+                  showConfirmPassword
+                    ? "Hide confirmation password"
+                    : "Show confirmation password"
+                }
+                aria-pressed={showConfirmPassword}
+              >
+                {showConfirmPassword ? (
+                  <EyeOff size={19} />
+                ) : (
+                  <Eye size={19} />
+                )}
+              </button>
+            </div>
+          </div>
 
           {error && <p className="auth-error">{error}</p>}
 
@@ -184,7 +226,6 @@ function ResetPassword() {
             {!loading && <ArrowRight size={18} />}
           </button>
         </form>
-
       </div>
     </main>
   );

@@ -1,8 +1,7 @@
-
 import { useState } from "react";
 import { Link, useNavigate } from "react-router-dom";
 import { supabase } from "../lib/supabase";
-import { ArrowRight, Mail } from "lucide-react";
+import { ArrowRight, Mail, Eye, EyeOff } from "lucide-react";
 import "./SignUp.css";
 
 const accountTypes = [
@@ -25,6 +24,8 @@ const accountTypes = [
 
 function SignUp() {
   const navigate = useNavigate();
+
+  const [showPassword, setShowPassword] = useState(false);
 
   const [fullName, setFullName] = useState("");
   const [email, setEmail] = useState("");
@@ -111,7 +112,6 @@ function SignUp() {
   return (
     <main className="auth-page signup-page">
       <div className="auth-card signup-card">
-
         <Link to="/" className="auth-brand">
           ComBox
         </Link>
@@ -121,13 +121,12 @@ function SignUp() {
         <h1>Create your account.</h1>
 
         <p className="auth-description">
-          Join the growing community discovering and supporting
-          Nigerian comics.
+          Join the growing community discovering and supporting Nigerian comics.
         </p>
 
         <form onSubmit={handleSignUp}>
-
           <label htmlFor="fullName">Full name</label>
+
           <input
             id="fullName"
             type="text"
@@ -139,6 +138,7 @@ function SignUp() {
           />
 
           <label htmlFor="signupEmail">Email address</label>
+
           <input
             id="signupEmail"
             type="email"
@@ -149,17 +149,36 @@ function SignUp() {
             required
           />
 
-          <label htmlFor="signupPassword">Password</label>
-          <input
-            id="signupPassword"
-            type="password"
-            value={password}
-            onChange={(e) => setPassword(e.target.value)}
-            placeholder="At least 8 characters"
-            minLength={8}
-            autoComplete="new-password"
-            required
-          />
+          <div className="password-field">
+            <label htmlFor="signupPassword">Password</label>
+
+            <div className="password-input-wrap">
+              <input
+                id="signupPassword"
+                type={showPassword ? "text" : "password"}
+                value={password}
+                onChange={(e) => setPassword(e.target.value)}
+                placeholder="At least 8 characters"
+                minLength={8}
+                autoComplete="new-password"
+                required
+              />
+
+              <button
+                type="button"
+                className="password-toggle"
+                onClick={() => setShowPassword((prev) => !prev)}
+                aria-label={showPassword ? "Hide password" : "Show password"}
+                aria-pressed={showPassword}
+              >
+                {showPassword ? (
+                  <EyeOff size={19} />
+                ) : (
+                  <Eye size={19} />
+                )}
+              </button>
+            </div>
+          </div>
 
           <label htmlFor="accountType">What best describes you?</label>
 
@@ -192,7 +211,6 @@ function SignUp() {
             {loading ? "Creating account..." : "Create account"}
             {!loading && <ArrowRight size={18} />}
           </button>
-
         </form>
 
         {confirmationEmail && (
@@ -216,10 +234,8 @@ function SignUp() {
         )}
 
         <p className="auth-switch">
-          Already have an account?{" "}
-          <Link to="/signin">Sign in</Link>
+          Already have an account? <Link to="/signin">Sign in</Link>
         </p>
-
       </div>
     </main>
   );

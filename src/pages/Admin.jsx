@@ -24,6 +24,8 @@ import {
 } from "../services/adminComics";
 
 import "./Admin.css";
+import CreatorCredits from "../components/CreatorCredits";
+
 
 const emptyForm = {
   title: "",
@@ -313,7 +315,7 @@ async function handleSubmit(e) {
         comicData
       );
     } else {
-      savedComic = await createAdminComic(comicData);
+      savedComic = await createAdminComic(comicData, user?.id);
       setEditingComic(savedComic);
     }
 
@@ -416,6 +418,8 @@ The ComBox Team`;
         </div>
       </section>
 
+      <CreatorCredits adminUserId={user?.id} />
+
       <section className="comic-admin-section">
         <div className="comic-admin-heading">
           <div>
@@ -425,6 +429,7 @@ The ComBox Team`;
           </div>
 
           <button
+            type="button"
             className="admin-primary-button"
             onClick={openAddForm}
           >

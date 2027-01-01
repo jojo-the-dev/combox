@@ -1,13 +1,14 @@
-
 import { useState } from "react";
 import { Link, useNavigate } from "react-router-dom";
 import { supabase } from "../lib/supabase";
-import { ArrowRight } from "lucide-react";
+import { ArrowRight, Eye, EyeOff } from "lucide-react";
 import "./SignIn.css";
 import "./ForgotPassword.css";
 
 function SignIn() {
   const navigate = useNavigate();
+
+  const [showPassword, setShowPassword] = useState(false);
 
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
@@ -43,6 +44,7 @@ function SignIn() {
 
     if (adminError) {
       console.error("Admin lookup error:", adminError);
+
       setError(
         "You are signed in, but we could not verify your account permissions. Please try again."
       );
@@ -59,7 +61,6 @@ function SignIn() {
   return (
     <main className="auth-page">
       <div className="auth-card">
-
         <Link to="/" className="auth-brand">
           ComBox
         </Link>
@@ -69,13 +70,13 @@ function SignIn() {
         <h1>Good to see you again.</h1>
 
         <p className="auth-description">
-          Sign in to your ComBox account and reconnect with
-          the Nigerian comics community.
+          Sign in to your ComBox account and reconnect with the Nigerian comics
+          community.
         </p>
 
         <form onSubmit={handleSignIn}>
-
           <label htmlFor="email">Email address</label>
+
           <input
             id="email"
             type="email"
@@ -86,22 +87,38 @@ function SignIn() {
             required
           />
 
-          <label htmlFor="password">Password</label>
+          <div className="password-field">
+            <label htmlFor="password">Password</label>
 
-          <input
-            id="password"
-            type="password"
-            value={password}
-            onChange={(e) => setPassword(e.target.value)}
-            placeholder="Enter your password"
-            autoComplete="current-password"
-            required
-          />
+            <div className="password-input-wrap">
+              <input
+                id="password"
+                type={showPassword ? "text" : "password"}
+                value={password}
+                onChange={(e) => setPassword(e.target.value)}
+                placeholder="Enter your password"
+                autoComplete="current-password"
+                required
+              />
+
+              <button
+                type="button"
+                className="password-toggle"
+                onClick={() => setShowPassword((prev) => !prev)}
+                aria-label={showPassword ? "Hide password" : "Show password"}
+                aria-pressed={showPassword}
+              >
+                {showPassword ? (
+                  <EyeOff size={19} />
+                ) : (
+                  <Eye size={19} />
+                )}
+              </button>
+            </div>
+          </div>
 
           <div className="forgot-password-link">
-            <Link to="/forgot-password">
-              Forgot password?
-            </Link>
+            <Link to="/forgot-password">Forgot password?</Link>
           </div>
 
           {error && <p className="auth-error">{error}</p>}
@@ -110,14 +127,11 @@ function SignIn() {
             {loading ? "Signing in..." : "Sign in"}
             {!loading && <ArrowRight size={18} />}
           </button>
-
         </form>
 
         <p className="auth-switch">
-          Don't have an account?{" "}
-          <Link to="/signup">Join ComBox</Link>
+          Don't have an account? <Link to="/signup">Join ComBox</Link>
         </p>
-
       </div>
     </main>
   );

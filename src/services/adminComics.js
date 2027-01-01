@@ -39,7 +39,11 @@ export async function getAdminComics({
 
 
 // Add a new comic.
-export async function createAdminComic(comic) {
+export async function createAdminComic(comic, adminUserId) {
+  if (!adminUserId) {
+    throw new Error("Your administrator session could not be verified. Please sign in again.");
+  }
+
   const { data, error } = await supabase
     .from("comics")
     .insert({
@@ -50,7 +54,7 @@ export async function createAdminComic(comic) {
       release_date: comic.release_date || null,
       country_code: comic.country_code || "NG",
       status: comic.status || "draft",
-      created_by: null,
+      created_by: adminUserId,
     })
     .select()
     .single();
@@ -59,7 +63,6 @@ export async function createAdminComic(comic) {
 
   return data;
 }
-
 
 // Update an existing comic.
 export async function updateAdminComic(id, updates) {
